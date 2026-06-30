@@ -6,3 +6,4 @@ python-docx
 tiktoken
 numpy
 pandas
+chromadb

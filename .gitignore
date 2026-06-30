@@ -1,0 +1,20 @@
+# Streamlit secrets
+.streamlit/
+
+# ChromaDB database
+chroma_db/
+
+# Python compiled cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# IDE configurations
+.idea/
+.vscode/
+.DS_Store

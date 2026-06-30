@@ -1,29 +1,44 @@
-import numpy as np
-from embeddings import model  # reuse the same SentenceTransformer model
+import logging
+import vector_store
 
-# In-memory store
-_documents = []
-_embeddings = []
+# Configure logging
+logger = logging.getLogger("MockMate.rag_graph")
+if not logger.handlers:
+    handler = logging.StreamHandler()
+    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    handler.setFormatter(formatter)
+    logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
 
 
 def store_vectors(chunks):
-    """Encode chunks and store them in memory."""
-    global _documents, _embeddings
-    _documents = chunks
-    _embeddings = model.encode(chunks)  # shape: (n_chunks, embedding_dim)
+    """
+    Encode chunks and store them in ChromaDB (forwarded from legacy in-memory store).
+    Uses a default filename 'legacy_document.txt'.
+    """
+    logger.warning("store_vectors called from legacy rag_graph module. Forwarding to vector_store.")
+    try:
+        vector_store.store_chunks("legacy_document.txt", chunks)
+    except Exception as e:
+        logger.error(f"Legacy store_vectors failed: {e}")
+        raise e
 
 
 def retrieve_docs(query, n_results=20):
-    """Return top-n_results chunks most similar to the query."""
-    if not _documents:
-        return []
-
-    query_embedding = model.encode([query])[0]  # shape: (embedding_dim,)
-
-    # Cosine similarity
-    norms = np.linalg.norm(_embeddings, axis=1) * np.linalg.norm(query_embedding)
-    norms = np.where(norms == 0, 1e-10, norms)  # avoid division by zero
-    similarities = np.dot(_embeddings, query_embedding) / norms
-
-    top_indices = np.argsort(similarities)[::-1][:n_results]
-    return [_documents[i] for i in top_indices]
+    """
+    Return top-n_results chunks most similar to the query (forwarded from legacy in-memory store).
+    
+    Args:
+        query (str): Search query.
+        n_results (int): Top-K elements to retrieve.
+        
+    Returns:
+        list[str]: Chunks matching the query.
+    """
+    logger.warning("retrieve_docs called from legacy rag_graph module. Forwarding to vector_store.")
+    try:
+        results = vector_store.retrieve_chunks(query, n_results=n_results)
+        return [r["chunk"] for r in results]
+    except Exception as e:
+        logger.error(f"Legacy retrieve_docs failed: {e}")
+        return []
